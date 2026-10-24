@@ -10,38 +10,38 @@ import ru.yandex.practicum.processor.EventSimilarityProcessor;
 import ru.yandex.practicum.processor.UserActionProcessor;
 
 @ConfigurationPropertiesScan
-    @Slf4j
-    @SpringBootApplication
-    public class Analyzer {
+@Slf4j
+@SpringBootApplication
+public class Analyzer {
     public static void main(String[] args) {
         ConfigurableApplicationContext context = SpringApplication.run(Analyzer.class, args);
 
-            UserActionProcessor userActionProcessor = context.getBean(UserActionProcessor.class);
-            EventSimilarityProcessor eventSimilarityProcessor = context.getBean(EventSimilarityProcessor.class);
+        UserActionProcessor userActionProcessor = context.getBean(UserActionProcessor.class);
+        EventSimilarityProcessor eventSimilarityProcessor = context.getBean(EventSimilarityProcessor.class);
 
-            Consumer<?, ?> userActionConsumer = userActionProcessor.getConsumer();
-            Consumer<?, ?> eventSimilarityConsumer = eventSimilarityProcessor.getConsumer();
+        Consumer<?, ?> userActionConsumer = userActionProcessor.getConsumer();
+        Consumer<?, ?> eventSimilarityConsumer = eventSimilarityProcessor.getConsumer();
 
-            log.info("Consumers initialized: userActionConsumer={}, eventSimilarityConsumer={}", userActionConsumer != null, eventSimilarityConsumer != null);
-            if (userActionConsumer != null) {
-                log.info("SnapshotConsumer subscribed topics: {}", userActionConsumer.subscription());
-            }
-            if (eventSimilarityConsumer != null) {
-                log.info("HubEventConsumer subscribed topics: {}", eventSimilarityConsumer.subscription());
-            }
-
-            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-                log.info("Shutdown hook triggered. Waking up consumers...");
-                if (userActionConsumer != null) userActionConsumer.wakeup();
-                if (eventSimilarityConsumer != null) eventSimilarityConsumer.wakeup();
-            }));
-
-            Thread hubEventsThread = new Thread(userActionProcessor);
-            hubEventsThread.setName("UserActionHandlerThread");
-            hubEventsThread.start();
-
-            Thread snapshotThread = new Thread(eventSimilarityProcessor);
-            snapshotThread.setName("EventSimilarityThread");
-            snapshotThread.start();
+        log.info("Consumers initialized: userActionConsumer={}, eventSimilarityConsumer={}", userActionConsumer != null, eventSimilarityConsumer != null);
+        if (userActionConsumer != null) {
+            log.info("SnapshotConsumer subscribed topics: {}", userActionConsumer.subscription());
         }
+        if (eventSimilarityConsumer != null) {
+            log.info("HubEventConsumer subscribed topics: {}", eventSimilarityConsumer.subscription());
+        }
+
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            log.info("Shutdown hook triggered. Waking up consumers...");
+            if (userActionConsumer != null) userActionConsumer.wakeup();
+            if (eventSimilarityConsumer != null) eventSimilarityConsumer.wakeup();
+        }));
+
+        Thread hubEventsThread = new Thread(userActionProcessor);
+        hubEventsThread.setName("UserActionHandlerThread");
+        hubEventsThread.start();
+
+        Thread snapshotThread = new Thread(eventSimilarityProcessor);
+        snapshotThread.setName("EventSimilarityThread");
+        snapshotThread.start();
     }
+}
