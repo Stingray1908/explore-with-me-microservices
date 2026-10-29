@@ -1,4 +1,5 @@
 services:
+
   kafka:
     image: confluentinc/confluent-local:7.4.3
     hostname: kafka
@@ -31,3 +32,25 @@ services:
                              --bootstrap-server kafka:29092'"
     init: true
 
+  pg:
+    image: postgres:15-alpine
+    container_name: pg-single
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      # скрипты инициализации: всё, что здесь лежит, выполнится при первом старте
+      - ./docker/pg-init:/docker-entrypoint-initdb.d
+      # персистентные данные БД
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U dbuser -d comment_db" ]
+      interval: 5s
+      timeout: 5s
+      retries: 8
+      start_period: 40s
+
+volumes:
+  pg-data:
