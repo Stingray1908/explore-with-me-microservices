@@ -22,6 +22,15 @@ import java.util.List;
 
 import static ru.yandex.practicum.RequestHeaders.X_EWM_USER_ID;
 
+/**
+ * Публичный API для просмотра событий.
+ * <p>
+ * Доступен без авторизации: поиск и фильтрация опубликованных событий,
+ * карточка события, лайки и персональные рекомендации. Действия
+ * пользователя (просмотр, лайк) отправляются в сервис сбора статистики
+ * через gRPC-клиент. Также реализует внутренний Feign-эндпоинт
+ * для остальных сервисов.
+ */
 @RestController
 @RequestMapping("/events")
 public class EventsPublicController implements EventsPublicFeign {
@@ -42,6 +51,14 @@ public class EventsPublicController implements EventsPublicFeign {
         this.collectorClient = collectorClient;
     }
 
+    /**
+     * Отмечает лайк события от имени пользователя.
+     * Событие должно быть опубликовано и уже состояться,
+     * а у пользователя должна быть подтверждённая заявка на него.
+     *
+     * @param userId  идентификатор пользователя (из заголовка)
+     * @param eventId идентификатор события
+     */
     @PutMapping("/{eventId}/like")
     public ResponseEntity<Void> likeEvent(
             @RequestHeader(X_EWM_USER_ID) long userId,
@@ -52,6 +69,24 @@ public class EventsPublicController implements EventsPublicFeign {
         return ResponseEntity.ok().build();
     }
 
+    /**
+     * Возвращает список опубликованных событий с фильтрацией
+     * и постраничной выборкой: по тексту в аннотации и описании,
+     * категориям, платности и диапазону дат. Параметр onlyAvailable
+     * оставляет только события со свободными местами. Поддерживается
+     * сортировка по дате, количеству просмотров и рейтингу.
+     *
+     * @param text          текст для поиска (опционально)
+     * @param categories    идентификаторы категорий (опционально)
+     * @param paid          фильтр по платности (опционально)
+     * @param rangeStart    начало диапазона дат (опционально)
+     * @param rangeEnd      конец диапазона дат (опционально)
+     * @param onlyAvailable только события со свободными местами
+     * @param sort          сортировка: EVENT_DATE, VIEWS или RATING
+     * @param from          количество записей, которое нужно пропустить
+     * @param size          количество записей на странице
+     * @return список событий
+     */
     @GetMapping
     public ResponseEntity<List<EventShortDto>> getEvents(
             @RequestParam(required = false)
@@ -97,6 +132,13 @@ public class EventsPublicController implements EventsPublicFeign {
         return ResponseEntity.ok(events);
     }
 
+    /**
+     * Внутренний эндпоинт для смежных сервисов: возвращает событие
+     * по идентификатору в любом статусе, без проверки публикации.
+     *
+     * @param id идентификатор события
+     * @return событие
+     */
     @Override
     public ResponseEntity<EventFullDto> getEventByIdInside(
             @PathVariable Long id) {
@@ -105,6 +147,14 @@ public class EventsPublicController implements EventsPublicFeign {
         return ResponseEntity.ok(event);
     }
 
+    /**
+     * Возвращает карточку опубликованного события. Просмотр фиксируется:
+     * действие пользователя отправляется в сервис сбора статистики.
+     *
+     * @param userId  идентификатор пользователя (из заголовка)
+     * @param eventId идентификатор события
+     * @return событие с рейтингом и статистикой просмотров
+     */
     @GetMapping("/{eventId}")
     public ResponseEntity<EventFullDto> getEventById(
             @RequestHeader(X_EWM_USER_ID) long userId,
@@ -117,7 +167,15 @@ public class EventsPublicController implements EventsPublicFeign {
         return ResponseEntity.ok(event);
     }
 
-
+    /**
+     * Возвращает персональные рекомендации событий для пользователя.
+     * Оценка релевантности событий рассчитывается аналитическим сервисом
+     * на основе действий пользователя (просмотры, лайки, заявки).
+     *
+     * @param userId     идентификатор пользователя (из заголовка)
+     * @param maxResults максимальное количество рекомендаций
+     * @return список рекомендованных событий
+     */
     @GetMapping("/recommendations")
     public ResponseEntity<List<EventShortDto>> getRecommendations(
             @RequestHeader(X_EWM_USER_ID) long userId,

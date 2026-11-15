@@ -4,10 +4,8 @@ import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ru.yandex.practicum.CollectorClient;
-import ru.yandex.practicum.dto.events.EventFullDto;
 import ru.yandex.practicum.dto.request.ParticipationRequestDto;
 import ru.yandex.practicum.participation.service.ParticipationsRequestsService;
 import stats.service.collector.UserActionProtoOuterClass;
@@ -15,6 +13,13 @@ import stats.service.collector.UserActionProtoOuterClass;
 import java.time.Instant;
 import java.util.List;
 
+/**
+ * Приватный API для участия в событиях от имени пользователя.
+ * <p>
+ * Пользователь подаёт заявки на участие в событиях, отменяет
+ * свои заявки и просматривает список своих заявок. Подача заявки
+ * фиксируется как действие пользователя для системы рекомендаций.
+ */
 @RestController
 @RequestMapping("/users/{userId}/requests")
 @RequiredArgsConstructor
@@ -24,6 +29,18 @@ public class ParticipationRequestPrivateController {
     private final CollectorClient collectorClient;
     private final ParticipationsRequestsService participationsRequestsService;
 
+    /**
+     * Создаёт заявку на участие в событии. Нельзя подать заявку
+     * на своё событие, на неопубликованное событие и дубликат уже
+     * поданной заявки. При исчерпании лимита участников заявка
+     * отклоняется. Статус новой заявки зависит от настроек события:
+     * авто-подтверждение, если модерация заявок отключена,
+     * или ожидание подтверждения инициатором.
+     *
+     * @param userId  идентификатор пользователя
+     * @param eventId идентификатор события
+     * @return созданная заявка
+     */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ParticipationRequestDto createParticipationRequest(
@@ -38,6 +55,14 @@ public class ParticipationRequestPrivateController {
         return createdRequest;
     }
 
+    /**
+     * Отменяет заявку пользователя на участие. Отменить можно
+     * только заявку в статусе ожидания.
+     *
+     * @param userId    идентификатор пользователя
+     * @param requestId идентификатор заявки
+     * @return отменённая заявка
+     */
     @PatchMapping("/{requestId}/cancel")
     @ResponseStatus(HttpStatus.OK)
     public ParticipationRequestDto cancelParticipationRequest(
@@ -48,6 +73,13 @@ public class ParticipationRequestPrivateController {
         return cancelledRequest;
     }
 
+    /**
+     * Возвращает все заявки текущего пользователя на участие
+     * в событиях.
+     *
+     * @param userId идентификатор пользователя
+     * @return список заявок пользователя
+     */
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
     public List<ParticipationRequestDto> getUserParticipationRequests(
@@ -60,13 +92,13 @@ public class ParticipationRequestPrivateController {
         return requests;
     }
 
-private void sendUserAction (long userId, long eventId, UserActionProtoOuterClass.ActionTypeProto actionType){
-    collectorClient.sendUserAction(
-            userId,
-            eventId,
-            actionType,
-            Instant.now());
-}
+    private void sendUserAction(long userId, long eventId, UserActionProtoOuterClass.ActionTypeProto actionType) {
+        collectorClient.sendUserAction(
+                userId,
+                eventId,
+                actionType,
+                Instant.now());
+    }
 
 }
 

@@ -11,6 +11,12 @@ import ru.yandex.practicum.dto.compilation.CompilationDto;
 
 import java.util.List;
 
+/**
+ * Публичный API для просмотра подборок событий.
+ * <p>
+ * Доступен без авторизации. События в подборках возвращаются
+ * с актуальной статистикой: просмотры, подтверждённые заявки, рейтинг.
+ */
 @RestController
 @RequestMapping("/compilations")
 @RequiredArgsConstructor
@@ -20,6 +26,16 @@ public class PublicCompilationController {
 
     private final CompilationService compilationService;
 
+    /**
+     * Возвращает список подборок с постраничной выборкой.
+     * При передаче параметра {@code pinned} фильтрует подборки
+     * по признаку закрепления.
+     *
+     * @param pinned фильтр по закреплению (опционально)
+     * @param from   количество записей, которое нужно пропустить
+     * @param size   количество записей на странице
+     * @return список подборок
+     */
     @GetMapping
     public List<CompilationDto> getCompilations(
             @RequestParam(required = false) Boolean pinned,
@@ -29,6 +45,12 @@ public class PublicCompilationController {
         return compilationService.getCompilations(pinned, from, size);
     }
 
+    /**
+     * Возвращает подборку по её идентификатору.
+     *
+     * @param compId идентификатор подборки
+     * @return подборка с событиями и их статистикой
+     */
     @GetMapping("/{compId}")
     public CompilationDto getCompilationById(@Positive @PathVariable Long compId) {
         log.info("Публичный API: Запрос на получение подборки с ID={}", compId);
