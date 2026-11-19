@@ -15,6 +15,7 @@ spring:
             - classpath:config/core/{application}
             - classpath:config/ewm-stats-service/{application}
             - classpath:config/infra
+
 eureka:
   client:
     serviceUrl:
@@ -22,5 +23,3 @@ eureka:
 
 server:
   port: 0
-
-
