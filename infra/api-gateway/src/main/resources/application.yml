@@ -10,10 +10,10 @@ spring:
         service-id: config-server
       fail-fast: true
       retry:
-        initial-interval: 2000    # первая пауза — 2 сек
-        multiplier: 1.5           # каждая следующая в 1,5 раза длиннее
-        max-interval: 10000       # но не длиннее 10 сек
-        max-attempts: 10
+        initial-interval: 2000   # первая пауза — 2 сек
+        multiplier: 1.5          # каждая следующая в 1,5 раза длиннее
+        max-interval: 10000      # но не длиннее 10 сек
+        max-attempts: 10         # всего до 10 попыток
 
 eureka:
   client:

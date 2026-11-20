@@ -1,6 +1,6 @@
 eureka:
   instance:
-    prefer-ip-address: true
+    prefer-ip-address: false
     hostname: localhost
   client:
     serviceUrl:
@@ -10,9 +10,15 @@ spring:
   application:
     name: stats-server
   config:
-    import: "optional:configserver:"
+    import: "configserver:"
   cloud:
     config:
       discovery:
         enabled: true
         service-id: config-server
+      fail-fast: true
+      retry:
+        initial-interval: 2000
+        max-interval: 10000
+        multiplier: 1.5
+        max-attempts: 10
