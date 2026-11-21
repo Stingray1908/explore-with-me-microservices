@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ru.yandex.practicum.CollectorClient;
 import ru.yandex.practicum.StatsClient;
+import ru.yandex.practicum.dto.EndpointHit;
 import ru.yandex.practicum.dto.events.EventFullDto;
 import ru.yandex.practicum.dto.events.EventShortDto;
 import ru.yandex.practicum.enums.EventsSortType;
@@ -150,13 +151,16 @@ public class EventsPublicController implements EventsPublicFeign {
 
     /**
      * Возвращает карточку опубликованного события. Просмотр фиксируется:
-     * действие пользователя отправляется в сервис сбора статистики.
+     * в сервис статистики отправляется хит (учитывается в поле {@code views}),
+     * а для зарегистрированного пользователя — действие ACTION_VIEW в коллектор
+     * (используется сервисом рекомендаций).
      *
      * <p>Заголовок {@code X-EWM-USER-ID} не является обязательным для публичного
      * эндпоинта: если он не передан, запрос считается анонимным и обрабатывается
-     * с userId = 0. Действия от анонимного пользователя в статистику не отправляются —
-     * рекомендуемый идентификатор 0 зарезервирован как маркер анонимного просмотра,
-     * поэтому в данных статистики он появляться не должен.</p>
+     * с userId = 0. Идентификатор 0 зарезервирован как маркер анонимного запроса —
+     * действия такого пользователя в коллектор не отправляются. Хит в статистику
+     * при этом фиксируется независимо от заголовка, поэтому просмотры от
+     * неавторизованных пользователей учитываются в поле {@code views}.</p>
      *
      * @param userId  идентификатор пользователя из заголовка X-EWM-USER-ID;
      *                0 — если заголовок отсутствует (анонимный запрос)
@@ -171,6 +175,14 @@ public class EventsPublicController implements EventsPublicFeign {
     ) {
 
         sendUserAction(userId, eventId, UserActionProtoOuterClass.ActionTypeProto.ACTION_VIEW);
+
+        statsClient.hit(EndpointHit.builder()
+                .app("ewm-main-service")
+                .uri("/events/" + eventId)
+                .ip(request.getRemoteAddr())
+                .timestamp(LocalDateTime.now())
+                .build());
+
         EventFullDto event = eventService.getPublishedEventById(eventId);
         return ResponseEntity.ok(event);
     }
@@ -194,7 +206,7 @@ public class EventsPublicController implements EventsPublicFeign {
     }
 
     private void sendUserAction(long userId, long eventId, UserActionProtoOuterClass.ActionTypeProto actionType) {
-        if (userId == 0) {   // анонимный запрос: в статистику не пишем
+        if (userId == 0) {   // анонимный запрос: действия в коллектор не отправляем
             return;
         }
         collectorClient.sendUserAction(
