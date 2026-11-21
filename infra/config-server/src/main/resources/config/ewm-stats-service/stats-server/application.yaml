@@ -19,5 +19,5 @@ spring:
 
 logging:
   level:
-    com.fasterxml.jackson: DEBUG
-    org.springframework.web: DEBUG
+    com.fasterxml.jackson: INFO
+    org.springframework.web: INFO

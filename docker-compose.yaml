@@ -109,9 +109,6 @@ services:
     environment:
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
       - EUREKA_INSTANCE_PREFER_IP_ADDRESS=true
-      #- EUREKA_CLIENT_EUREKA_SERVER_READTIMEOUT=10000
-      #- EUREKA_CLIENT_EUREKA_SERVER_CONNECTTIMEOUT=5000
-      #- SPRING_CONFIG_IMPORT=configserver:http://config-server:8080
     healthcheck:
       test: [ "CMD-SHELL", "curl -f http://localhost:8080/actuator/health | grep -q UP || exit 1" ]
       start_period: 10s
@@ -136,14 +133,12 @@ services:
         condition: service_healthy
       config-server:
         condition: service_healthy
-
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:8080/actuator/health | grep -q UP || exit 1"]
       start_period: 10s
       interval: 10s
       timeout: 5s
       retries: 5
-
 
   comment-service:
     build: ./core/comment-service
@@ -162,7 +157,6 @@ services:
         condition: service_healthy
       config-server:
         condition: service_healthy
-
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:8080/actuator/health | grep -q UP || exit 1"]
       start_period: 10s
@@ -187,14 +181,12 @@ services:
         condition: service_healthy
       config-server:
         condition: service_healthy
-
     healthcheck:
       test: [ "CMD-SHELL", "curl -f http://localhost:8080/actuator/health | grep -q UP || exit 1" ]
       start_period: 10s   #40 40 40 40 40 40
       interval: 10s
       timeout: 5s
       retries: 5
-
 
   request-service:
     build: ./core/request-service
@@ -213,13 +205,102 @@ services:
         condition: service_healthy
       config-server:
         condition: service_healthy
-
     healthcheck:
       test: [ "CMD-SHELL", "curl -f http://localhost:8080/actuator/health | grep -q UP || exit 1" ]
       start_period: 10s
       interval: 10s
       timeout: 5s
       retries: 5
+
+  stats-service:
+    build: ./ewm-stats-service/stats-server
+    image: stats-service:1.0.0
+    container_name: stats-service
+    restart: unless-stopped
+    environment:
+      - SERVER_PORT=8080
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+      - EUREKA_INSTANCE_PREFER_IP_ADDRESS=true
+      - SPRING_DATASOURCE_USERNAME=dbuser
+      - SPRING_DATASOURCE_PASSWORD=12345
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://pg:5432/stats_db
+    depends_on:
+      pg:
+        condition: service_healthy
+      config-server:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -f http://localhost:8080/actuator/health | grep -q UP || exit 1" ]
+      start_period: 10s   #40 40 40 40 40 40
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  collector:
+    build: ./ewm-stats-service/collector
+    image: collector:1.0.0
+    restart: unless-stopped
+    container_name: collector
+    environment:
+      - SERVER_PORT=8080
+      - GRPC_SERVER_PORT=9090
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+      - EUREKA_INSTANCE_PREFER_IP_ADDRESS=true
+    depends_on:
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -f http://localhost:8080/actuator/health | grep -q UP || exit 1" ]
+      start_period: 10s
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  aggregator:
+    build: ./ewm-stats-service/aggregator
+    image: aggregator:1.0.0
+    restart: unless-stopped
+    container_name: aggregator
+    environment:
+      - SERVER_PORT=8080
+      - KAFKA_BOOTSTRAP_SERVER=kafka:29092
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+      - EUREKA_INSTANCE_PREFER_IP_ADDRESS=true
+    depends_on:
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/actuator/health | grep -q UP || exit 1"]
+      start_period: 10s
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  analyzer:
+    build: ./ewm-stats-service/analyzer
+    image: analyzer:1.0.0
+    restart: unless-stopped
+    container_name: analyzer
+    environment:
+      - SERVER_PORT=8080
+      - GRPC_SERVER_PORT=9090
+      - KAFKA_CONSUMER_BOOTSTRAP_SERVERS=kafka:29092
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+      - EUREKA_INSTANCE_PREFER_IP_ADDRESS=true
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://pg:5432/analyzer_db
+    depends_on:
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -f http://localhost:8080/actuator/health | grep -q UP || exit 1" ]
+      start_period: 10s
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+
     #volumes:
     # pg-data:
 

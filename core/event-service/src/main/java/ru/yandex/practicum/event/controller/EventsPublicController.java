@@ -147,17 +147,25 @@ public class EventsPublicController implements EventsPublicFeign {
         return ResponseEntity.ok(event);
     }
 
+
     /**
      * Возвращает карточку опубликованного события. Просмотр фиксируется:
      * действие пользователя отправляется в сервис сбора статистики.
      *
-     * @param userId  идентификатор пользователя (из заголовка)
+     * <p>Заголовок {@code X-EWM-USER-ID} не является обязательным для публичного
+     * эндпоинта: если он не передан, запрос считается анонимным и обрабатывается
+     * с userId = 0. Действия от анонимного пользователя в статистику не отправляются —
+     * рекомендуемый идентификатор 0 зарезервирован как маркер анонимного просмотра,
+     * поэтому в данных статистики он появляться не должен.</p>
+     *
+     * @param userId  идентификатор пользователя из заголовка X-EWM-USER-ID;
+     *                0 — если заголовок отсутствует (анонимный запрос)
      * @param eventId идентификатор события
      * @return событие с рейтингом и статистикой просмотров
      */
     @GetMapping("/{eventId}")
     public ResponseEntity<EventFullDto> getEventById(
-            @RequestHeader(X_EWM_USER_ID) long userId,
+            @RequestHeader(value = X_EWM_USER_ID, defaultValue = "0") long userId,
             @PathVariable Long eventId,
             HttpServletRequest request
     ) {
@@ -186,6 +194,9 @@ public class EventsPublicController implements EventsPublicFeign {
     }
 
     private void sendUserAction(long userId, long eventId, UserActionProtoOuterClass.ActionTypeProto actionType) {
+        if (userId == 0) {   // анонимный запрос: в статистику не пишем
+            return;
+        }
         collectorClient.sendUserAction(
                 userId,
                 eventId,
