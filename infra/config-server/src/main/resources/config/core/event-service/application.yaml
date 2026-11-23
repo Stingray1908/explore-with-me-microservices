@@ -1,6 +1,15 @@
 server:
   port: 0
 
+grpc:
+  client:
+    collector:
+      address: discovery:///collector
+      negotiation-type: plaintext
+    analyzer:
+      address: discovery:///analyzer
+      negotiation-type: plaintext
+
 spring:
   jpa:
     hibernate:
@@ -13,7 +22,7 @@ spring:
       mode: always
   datasource:
     driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://localhost:5434/event_db
+    url: jdbc:postgresql://localhost:5432/event_db
     username: dbuser
     password: 12345
 

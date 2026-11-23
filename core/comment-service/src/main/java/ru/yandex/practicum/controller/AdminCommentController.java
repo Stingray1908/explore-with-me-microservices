@@ -11,6 +11,12 @@ import ru.yandex.practicum.service.CommentService;
 
 import java.util.List;
 
+/**
+ * Административный API для управления комментариями.
+ * <p>
+ * Предназначен для модераторов и администраторов сервиса:
+ * просмотр комментариев к событиям, модерация и удаление.
+ */
 @RestController
 @RequestMapping("/admin/comments")
 @RequiredArgsConstructor
@@ -19,6 +25,15 @@ public class AdminCommentController {
 
     private final CommentService commentService;
 
+    /**
+     * Возвращает список комментариев с постраничной выборкой.
+     * Если {@code eventId} не указан — комментарии по всем событиям.
+     *
+     * @param eventId идентификатор события (опциональный фильтр)
+     * @param from    количество записей, которое нужно пропустить
+     * @param size    количество записей на странице
+     * @return список комментариев
+     */
     @GetMapping
     public List<CommentDto> getAllComments(
             @RequestParam(required = false) Long eventId,
@@ -28,6 +43,14 @@ public class AdminCommentController {
         return commentService.getCommentsByEventId(eventId, from, size);
     }
 
+    /**
+     * Модерирует комментарий: изменяет его статус (одобрить/отклонить)
+     * и при необходимости текст.
+     *
+     * @param commentId идентификатор комментария
+     * @param request   новый статус и (опционально) новый текст комментария
+     * @return обновлённый комментарий
+     */
     @PatchMapping("/{commentId}")
     public CommentDto moderateComment(
             @PathVariable Long commentId,
@@ -37,6 +60,12 @@ public class AdminCommentController {
         return commentService.updateCommentByModerator(null, commentId, request);
     }
 
+    /**
+     * Удаляет комментарий по его идентификатору.
+     * Применяется к контенту, нарушающему правила сервиса.
+     *
+     * @param commentId идентификатор комментария
+     */
     @DeleteMapping("/{commentId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteCommentByAdmin(@PathVariable Long commentId) {

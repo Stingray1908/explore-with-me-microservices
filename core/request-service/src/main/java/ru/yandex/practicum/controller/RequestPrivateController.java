@@ -11,6 +11,12 @@ import ru.yandex.practicum.service.RequestsService;
 
 import java.util.List;
 
+/**
+ * Приватный API для управления заявками на событие его инициатором.
+ * <p>
+ * Инициатор события просматривает входящие заявки на участие
+ * и подтверждает или отклоняет их пакетно.
+ */
 @RestController
 @RequestMapping("/users/{userId}/events/{eventId}/requests")
 @RequiredArgsConstructor
@@ -19,6 +25,16 @@ public class RequestPrivateController {
 
     private final RequestsService requestsService;
 
+    /**
+     * Изменяет статус заявок на событие: подтверждает или отклоняет
+     * пакет заявок. Доступно только инициатору события и только для
+     * событий с ручной модерацией заявок.
+     *
+     * @param userId  идентификатор инициатора события
+     * @param eventId идентификатор события
+     * @param request список идентификаторов заявок и целевой статус
+     * @return результат: списки подтверждённых и отклонённых заявок
+     */
     @PatchMapping
     @ResponseStatus(HttpStatus.OK)
     public EventRequestStatusUpdateResult updateRequestStatus(
@@ -37,6 +53,14 @@ public class RequestPrivateController {
         return result;
     }
 
+    /**
+     * Возвращает все заявки на участие в событии. Доступно только
+     * инициатору события.
+     *
+     * @param userId  идентификатор инициатора события
+     * @param eventId идентификатор события
+     * @return список заявок на событие
+     */
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
     public List<ParticipationRequestDto> getEventRequests(

@@ -11,6 +11,13 @@ import ru.yandex.practicum.dto.events.EventShortDto;
 
 import java.util.List;
 
+/**
+ * Приватный API для работы с подписками.
+ * <p>
+ * Пользователь подписывается на других пользователей и видит ленту
+ * их актуальных событий. Подписаться на себя нельзя; повторная
+ * подписка уже существующая — ошибка конфликта.
+ */
 @RestController
 @RequestMapping("/users/{userId}/subscriptions")
 @RequiredArgsConstructor
@@ -19,6 +26,14 @@ import java.util.List;
 public class PrivateSubscriptionController {
     private final SubscriptionService subscriptionService;
 
+    /**
+     * Подписывает пользователя на другого пользователя.
+     * Нельзя подписаться на самого себя и на пользователя,
+     * на которого подписка уже оформлена.
+     *
+     * @param userId      идентификатор подписчика
+     * @param publisherId идентификатор пользователя, на которого подписываются
+     */
     @PostMapping("/{publisherId}")
     @ResponseStatus(HttpStatus.CREATED)
     public void subscribe(
@@ -28,6 +43,13 @@ public class PrivateSubscriptionController {
         subscriptionService.subscribe(userId, publisherId);
     }
 
+    /**
+     * Отменяет подписку пользователя на другого пользователя.
+     * Подписка должна существовать.
+     *
+     * @param userId      идентификатор подписчика
+     * @param publisherId идентификатор пользователя, от которого отписываются
+     */
     @DeleteMapping("/{publisherId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void unsubscribe(
@@ -37,6 +59,16 @@ public class PrivateSubscriptionController {
         subscriptionService.unsubscribe(userId, publisherId);
     }
 
+    /**
+     * Возвращает ленту актуальных опубликованных событий пользователей,
+     * на которых подписан пользователь: только ещё не наступившие события,
+     * отсортированные по дате.
+     *
+     * @param userId идентификатор подписчика
+     * @param from   количество записей, которое нужно пропустить
+     * @param size   количество записей на странице
+     * @return список актуальных событий из подписок
+     */
     @GetMapping("/events")
     @ResponseStatus(HttpStatus.OK)
     public List<EventShortDto> getActualEventsFromSubscriptions(

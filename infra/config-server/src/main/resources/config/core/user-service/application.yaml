@@ -1,5 +1,4 @@
 
-
 server:
   port: 0
 
@@ -15,7 +14,7 @@ spring:
       mode: always
   datasource:
     driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://localhost:5435/user_db
+    url: jdbc:postgresql://localhost:5432/user_db
     username: dbuser
     password: 12345
 

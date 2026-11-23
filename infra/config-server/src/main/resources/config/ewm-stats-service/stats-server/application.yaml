@@ -13,11 +13,11 @@ spring:
       mode: always
   datasource:
     driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://localhost:5431/stats_db
+    url: jdbc:postgresql://localhost:5432/stats_db
     username: dbuser
     password: 12345
 
 logging:
   level:
-    com.fasterxml.jackson: DEBUG
-    org.springframework.web: DEBUG
+    com.fasterxml.jackson: INFO
+    org.springframework.web: INFO

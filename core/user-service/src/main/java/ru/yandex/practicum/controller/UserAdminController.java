@@ -19,6 +19,16 @@ import ru.yandex.practicum.dto.user.UserDto;
 
 import java.util.List;
 
+
+/**
+ * Административный API для управления пользователями
+ * и внутренний Feign-эндпоинт для смежных сервисов.
+ * <p>
+ * Администратор создаёт, просматривает и удаляет пользователей.
+ * Другие сервисы по внутренним эндпоинтам получают краткие данные
+ * пользователей (UserShortDto) — полные данные пользователей
+ * хранятся только здесь и не дублируются.
+ */
 @RestController
 @RequestMapping("/admin/users")
 @Slf4j
@@ -101,12 +111,29 @@ public class UserAdminController implements UserAdminFeign {
         log.info("Пользователь с ID {} успешно удалён", userId);
     }
 
+    /**
+     * Внутренний эндпоинт: возвращает краткие данные пользователя
+     * по его идентификатору. Используется смежными сервисами,
+     * например для подстановки имени автора в комментарии.
+     *
+     * @param userId идентификатор пользователя
+     * @return краткие данные пользователя
+     * @throws NotFoundException если пользователь не найден
+     */
     @Override
     public UserShortDto getById(@PathVariable @Positive Long userId) {
         UserShortDto userDto = userService.getById(userId);
         return userDto;
     }
 
+    /**
+     * Внутренний эндпоинт: возвращает краткие данные пользователей
+     * пакетно, по списку идентификаторов. Позволяет смежным сервисам
+     * получить имена всех авторов одним запросом.
+     *
+     * @param ids список идентификаторов пользователей
+     * @return список кратких данных пользователей
+     */
     @Override
     public List<UserShortDto> getAllInIds(@RequestParam List<Long> ids) {
         List<UserShortDto> userDtos = userService.getAllInIds(ids);
