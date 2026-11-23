@@ -8,7 +8,7 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 import org.springframework.context.ConfigurableApplicationContext;
 import ru.yandex.practicum.aggregation.AggregationStarter;
 
-//@EnableDiscoveryClient
+@EnableDiscoveryClient
 @ConfigurationPropertiesScan
 @SpringBootApplication
 @Slf4j

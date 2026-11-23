@@ -480,6 +480,59 @@ stats-client) разрешают адреса по логическим имен
 и настроек.
 
 
+## Запуск проекта
+
+Требования: Docker Desktop (Docker Engine + Compose v2), JDK 21+ и Maven — только если собираете jar-ы локально; для обычного запуска достаточно Docker.
+
+### Сборка (если образы ещё не собраны или менялся код)
+
+```bash
+mvn clean package -DskipTests
+docker compose build
+```
+
+### Запуск всего стека
+
+```bash
+docker compose -f docker-compose.fully.yml up -d --wait
+```
+
+Флаг `--wait` блокирует терминал, пока все сервисы не пройдут healthcheck. Команда вернёт управление только когда весь стек будет готов: kafka healthy → создаётся топики (kafka-init-topics) → запускаются сервисы. Проверить статус можно так:
+
+```bash
+docker compose ps
+```
+
+Все сервисы должны быть в статусе `healthy`.
+
+### Что где живёт после запуска
+
+| Сервис | Адрес |
+| --- | --- |
+| Gateway (входная точка API) | http://localhost:8080 |
+| Eureka Dashboard | http://localhost:8761 |
+| Kafka (для клиентов с хоста) | localhost:9092 |
+| PostgreSQL | localhost:5432 (dbuser / password) |
+
+Основной API доступен через gateway на порту 8080.
+
+### Тесты Postman
+
+Коллекция с тестами лежит в [postman/](./postman/). Чтобы прогнать:
+
+1. Импортируйте JSON-файлы в Postman: **File → Import** (можно сразу всю папку).
+2. Убедитесь, что стек запущен (`docker compose ps` — всё healthy).
+3. Выполните коллекцию через **Runner** или запустите запросы вручную.
+
+### Остановка
+
+```bash
+docker compose -f docker-compose.fully.yml down          # остановить и удалить контейнеры
+docker compose -f docker-compose.fully.yml down -v       # то же + удалить данные PostgreSQL
+```
+
+При обычном `down` данные БД сохраняются (именованный том `pg-data`), при следующем `up` схема и данные будут на месте.
+
 
 
 
@@ -493,28 +546,19 @@ stats-client) разрешают адреса по логическим имен
 Создайте Pull Request в main.
 Пройдите ревью и объедините изменения.
 
-docker rm -f mainServ
-docker rm -f statsServ
-docker rm -f commentServ
-docker rm -f requestServ
-docker rm -f eventServ
-docker rm -f userServ
-
-docker run -d --name commentServ -e POSTGRES_DB=comment_db -e POSTGRES_USER=dbuser -e POSTGRES_PASSWORD=12345 -p 5432:5432 --restart unless-stopped postgres:15-alpine
-docker run -d --name requestServ -e POSTGRES_DB=request_db -e POSTGRES_USER=dbuser -e POSTGRES_PASSWORD=12345 -p 5433:5432 --restart unless-stopped postgres:15-alpine
-docker run -d --name eventServ -e POSTGRES_DB=event_db -e POSTGRES_USER=dbuser -e POSTGRES_PASSWORD=12345 -p 5434:5432 --restart unless-stopped postgres:15-alpine
-docker run -d --name userServ -e POSTGRES_DB=user_db -e POSTGRES_USER=dbuser -e POSTGRES_PASSWORD=12345 -p 5435:5432 --restart unless-stopped postgres:15-alpine
-
-docker run -d --name statsServ -e POSTGRES_DB=stats_db -e POSTGRES_USER=dbuser -e POSTGRES_PASSWORD=12345 -p 5431:5432 --restart unless-stopped postgres:15-alpine
-docker run -d --name analyzerServ -e POSTGRES_DB=user_db -e POSTGRES_USER=dbuser -e POSTGRES_PASSWORD=12345 -p 5436:5432 --restart unless-stopped postgres:15-alpine
 
 script для запуска локальных тестов
 java -jar tester-0.0.1.jar --tester.execution.mode=ANALYZE --tester.execution.output.file-path=./report.txt
 
 
 
+Запуск: docker compose -f docker-compose.infra.yml up -d --wait
 
 
+
+mvn spring-boot:run -pl ewm-stats-service/collector
+mvn spring-boot:run -pl ewm-stats-service/aggregator
+mvn spring-boot:run -pl ewm-stats-service/analyzer
 
 
 
