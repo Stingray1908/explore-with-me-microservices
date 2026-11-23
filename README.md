@@ -14,7 +14,7 @@
 
 Стек: Java, Spring Boot (Web, Data JPA, Cloud, Validation),
 PostgreSQL, gRPC, Lombok, Docker.
-
+Open Markdown Preview
 Система состоит из трёх модулей верхнего уровня.
 
 ## Модуль core
@@ -533,8 +533,91 @@ docker compose -f docker-compose.fully.yml down -v       # то же + удал�
 
 При обычном `down` данные БД сохраняются (именованный том `pg-data`), при следующем `up` схема и данные будут на месте.
 
+# Запуск проекта
 
+Проект разворачивается через Docker Compose в трёх схемах. Везде единый стиль:
+инфраструктура — в контейнерах, микросервисы — в зависимости от схемы.
 
+**Требования:** Docker Desktop (Docker Engine + Compose v2). JDK 21+ и Maven — только если собираете jar-ы локально или запускаете гибридную схему; для обычного запуска полной схемы достаточно Docker.
+
+## Сборка
+
+```bash
+mvn clean package -DskipTests
+```
+
+## Схемы запуска
+
+### docker-compose.fully.yml — полная схема
+
+Поднимает всё приложение целиком: все микросервисы и стриминговый контур работают в контейнерах. Docker — единственный источник истины об адресах: сервисы регистрируются в Eureka с адресами внутри docker-сети и находят друг друга только через неё. Config-сервер тоже раздаёт конфигурацию контейнерным сервисам через реестр.
+
+```bash
+docker compose -f docker-compose.fully.yml up -d --wait
+```
+
+Флаг `--wait` блокирует терминал, пока все сервисы не пройдут healthcheck. Команда вернёт управление только когда весь стек будет готов: kafka healthy → создаются топики (kafka-init-topics) → запускаются сервисы.
+
+Все сервисы должны быть в статусе `healthy`.
+
+### docker-compose.tester.yml — гибридная схема для тестов анализатора
+
+Нужна для прогона `tester.jar` — интеграционных тестов стримингового контура (collector → aggregator → analyzer).
+
+**Проблема, которую решает схема:** тестер ищет сервисы через Eureka, а контейнерные сервисы регистрируются в Eureka с адресами внутри docker-сети — с хоста они недостижимы, и тесты падают на соединении.
+
+**Решение — гибрид:**
+
+- В контейнерах работают **инфраструктура** (Kafka, PostgreSQL, Eureka, config-server, gateway) и **бизнес-сервисы** (event, user, request, comment, stats). Они регистрируются в Eureka с docker-IP и берут конфигурацию напрямую с config-server'а по имени (`SPRING_CLOUD_CONFIG_URI=http://config-server:8888/`).
+- Три стриминговых сервиса — **collector, aggregator, analyzer — запускаются на хосте**. Они регистрируются в Eureka с LAN-адресом хоста, поэтому тестер находит их в реестре и подключается напрямую. Конфигурацию берут через discovery: config-server зарегистрирован в Eureka как `localhost:8888` (проброшенный порт), и для хостовых сервисов этот адрес резолвится.
+- Бизнес-сервисы выступают gRPC-клиентами стриминговой тройки: они инициируют TCP-соединения **из docker-сети наружу, на хост**. NAT пропускает исходящие соединения из контейнеров, локальные сервисы принимают подключения и только отвечают по уже установленному каналу — публикация портов хостовых сервисов не требуется.
+
+В результате и тестер с хоста достаёт нужные сервисы через Eureka, и контейнерные клиенты достают хостовую тройку — в обе стороны через реальные IP из реестра.
+
+```bash
+docker compose -f docker-compose.tester.yml up -d --wait
+
+# затем на хосте — три сервиса локально (в отдельных терминалах или через IDE):
+mvn spring-boot:run -pl ewm-stats-service/collector
+mvn spring-boot:run -pl ewm-stats-service/aggregator
+mvn spring-boot:run -pl ewm-stats-service/analyzer
+
+# и прогон тестов:
+java -jar tester-0.0.1.jar --tester.execution.mode=ANALYZE --tester.execution.output.file-path=./report.txt
+```
+
+`ANALYZE` включает все режимы тестера сразу (COLLECTOR и AGGREGATOR — его составные части, отдельный запуск нужен только для отладки одного этапа).
+
+### docker-compose.yml — только инфраструктура
+
+Поднимает минимум для локальной разработки: PostgreSQL и Kafka. Микросервисы запускаются с хоста и подключаются к проброшенным портам.
+
+## Что где живёт после запуска (полная схема)
+
+| Сервис | Адрес |
+| --- | --- |
+| Gateway (входная точка API) | http://localhost:8080 |
+| Eureka Dashboard | http://localhost:8761 |
+| Kafka (для клиентов с хоста) | localhost:9092 |
+| PostgreSQL | localhost:5432 (dbuser / password) |
+
+Основной API доступен через gateway на порту 8080.
+
+## Тесты Postman
+
+Коллекция с тестами лежит в [postman/](./postman/). Чтобы прогнать:
+
+1. Импортируйте JSON-файлы в Postman: **File → Import** (можно сразу всю папку).
+2. Убедитесь, что стек запущен (`docker compose ps` — всё `healthy`).
+3. Выполните коллекцию через **Runner** или запустите запросы вручную.
+
+## Остановка
+
+```bash
+docker compose -f docker-compose.fully.yml down -v       # то же + удалить данные PostgreSQL и Kafka
+```
+
+Для гибридной схемы аналогично: `docker compose -f docker-compose.tester.yml down -v`.
 
 
 
