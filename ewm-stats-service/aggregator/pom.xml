@@ -27,7 +27,6 @@
         <dependency>
             <groupId>ru.yandex.practicum</groupId>
             <artifactId>avro-schemas</artifactId>
-            <version>${schema.version}</version>
         </dependency>
 
         <dependency>
