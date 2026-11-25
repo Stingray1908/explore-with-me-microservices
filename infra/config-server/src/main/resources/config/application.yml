@@ -1,3 +1,13 @@
+server:
+  port: 0
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
 spring:
   application:
     name: config-server
@@ -15,12 +25,3 @@ spring:
             - classpath:config/core/{application}
             - classpath:config/ewm-stats-service/{application}
             - classpath:config/infra
-
-eureka:
-  client:
-    serviceUrl:
-      defaultZone: http://localhost:8761/eureka/
-  instance:
-    prefer-ip-address: true
-server:
-  port: 0

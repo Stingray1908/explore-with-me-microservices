@@ -16,8 +16,3 @@ spring:
     url: jdbc:postgresql://localhost:5432/comment_db
     username: dbuser
     password: 12345
-
-logging:
-  level:
-    com.fasterxml.jackson: DEBUG
-    org.springframework.web: DEBUG

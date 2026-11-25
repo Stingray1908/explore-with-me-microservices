@@ -15,12 +15,3 @@ kafka:
   producer:
     key-serializer: org.apache.kafka.common.serialization.LongSerializer
     value-serializer: ru.yandex.practicum.config.BaseAvroSerializer
-
-logging:
-  level:
-    root: INFO
-    ru.yandex.practicum: INFO
-    org.springframework.kafka: INFO
-    org.apache.kafka.clients: INFO
-    org.apache.kafka.common: INFO
-    org.springframework.kafka.listener: INFO

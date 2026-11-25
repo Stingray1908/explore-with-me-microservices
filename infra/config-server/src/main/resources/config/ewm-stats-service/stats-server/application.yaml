@@ -16,8 +16,3 @@ spring:
     url: jdbc:postgresql://localhost:5432/stats_db
     username: dbuser
     password: 12345
-
-logging:
-  level:
-    com.fasterxml.jackson: INFO
-    org.springframework.web: INFO

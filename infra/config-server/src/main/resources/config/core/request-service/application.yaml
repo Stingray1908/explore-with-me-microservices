@@ -4,7 +4,7 @@ server:
 grpc:
   client:
     collector:
-      address: 'discovery:///collector'
+      address: discovery:///collector
       negotiation-type: plaintext
 
 spring:
@@ -22,8 +22,3 @@ spring:
     url: jdbc:postgresql://localhost:5432/request_db
     username: dbuser
     password: 12345
-
-logging:
-  level:
-    com.fasterxml.jackson: DEBUG
-    org.springframework.web: DEBUG

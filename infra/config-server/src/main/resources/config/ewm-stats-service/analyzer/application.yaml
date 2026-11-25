@@ -19,15 +19,6 @@ kafka:
     user-actions: stats.user-actions.v1
     events-similarity: stats.events-similarity.v1
 
-logging:
-  level:
-    root: INFO
-    ru.yandex.practicum: INFO
-    org.springframework.kafka: INFO
-    org.apache.kafka.clients: INFO
-    org.apache.kafka.common: INFO
-    org.springframework.kafka.listener: INFO
-
 spring:
   jpa:
     hibernate:

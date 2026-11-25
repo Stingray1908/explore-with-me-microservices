@@ -1,3 +1,10 @@
+eureka:
+  instance:
+    prefer-ip-address: true
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka/
+
 spring:
   application:
     name: aggregator
@@ -14,10 +21,3 @@ spring:
         multiplier: 1.5
         max-interval: 10000
         max-attempts: 10
-
-eureka:
-  instance:
-    prefer-ip-address: true
-  client:
-    serviceUrl:
-      defaultZone: http://localhost:8761/eureka/
