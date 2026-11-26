@@ -19,15 +19,15 @@ import static org.mockito.Mockito.*;
 public class UserServiceMockitoUnitTest {
 
     @Mock
-    private UserRepository repo;
+    UserRepository repo;
 
     @Spy
-    private final UserMapper mapper = new UserMapper();
+    final UserMapper mapper = new UserMapper();
 
     @InjectMocks
-    private UserServiceImp service;
+    UserServiceImp service;
 
-    private final NewUserRequest request = new NewUserRequest("Bill", "Bill@Email.en");
+    final NewUserRequest request = new NewUserRequest("Bill", "Bill@Email.en");
 
 
     @Test
