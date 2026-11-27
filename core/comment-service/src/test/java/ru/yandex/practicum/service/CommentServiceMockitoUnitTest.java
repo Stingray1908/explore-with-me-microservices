@@ -1,8 +1,7 @@
 package ru.yandex.practicum.service;
 
-
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,7 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
-
+@Tag("unit")
 @ExtendWith(MockitoExtension.class)
 public class CommentServiceMockitoUnitTest {
 
@@ -43,11 +42,6 @@ public class CommentServiceMockitoUnitTest {
 
     @InjectMocks
     CommentServiceImpl service;
-
-    @BeforeEach
-    void setUp() {
-
-    }
 
     @DisplayName("Должен обновить коммент, если автор отправил валидный запрос")
     @Test
