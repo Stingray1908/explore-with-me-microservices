@@ -15,6 +15,7 @@ import ru.yandex.practicum.error.exception.ForbiddenActionException;
 import ru.yandex.practicum.error.exception.NotFoundException;
 import ru.yandex.practicum.feigns.event.EventsPublicFeign;
 import ru.yandex.practicum.repo.RequestRepository;
+import org.junit.jupiter.api.DisplayName;
 
 import java.util.Collections;
 import java.util.List;
@@ -49,8 +50,9 @@ public class RequestsServiceMockitoUnitTest {
         userDto = new UserShortDto(1L, "Bill");
     }
 
+    @DisplayName("Выбрасывает NotFoundException, когда UserFeign возвращает ответ со статусом != 2хх")
     @Test
-    void throwNotFoundException_whenUpdateRequestStatusesAndEventsAdminFeignReturnStatusCodeNot2xx() {
+    void throwNotFoundException_whenEventsAdminFeignReturnStatusCodeNot2xx() {
         response = new ResponseEntity<>(HttpStatus.NOT_FOUND);
 
         when(feign.getEventByIdInside(1L)).thenReturn(response);
@@ -60,6 +62,7 @@ public class RequestsServiceMockitoUnitTest {
         verifyNoInteractions(repo);
     }
 
+    @DisplayName("Выбрасывает ForbiddenActionException, если когда отправитель запроса не инициатор события")
     @Test
     void throwForbiddenActionException_whenEventUpdaterIsNotEventInitiator() {
         eventDto.setInitiator(new UserShortDto(2L, "Bill"));
@@ -72,8 +75,9 @@ public class RequestsServiceMockitoUnitTest {
         verifyNoInteractions(repo);
     }
 
+    @DisplayName("Выбрасывет NptFoundException, если запросы на участие не найдены")
     @Test
-    void throwNotFoundException_whenUpdateRequestStatusesAndNoRequestsFound() {
+    void throwNotFoundException_whenRequestsWereNotFound() {
         eventDto.setInitiator(userDto);
         eventDto.setParticipantLimit(5);
         eventDto.setRequestModeration(true);
@@ -90,8 +94,9 @@ public class RequestsServiceMockitoUnitTest {
         inOrder.verify(repo).findAllById(request.getRequestIds());
     }
 
+    @DisplayName("Выбрасывает ForbiddenActionException, если отправитель запроса не инициатор события")
     @Test
-    void throwForbiddenActionException_whenGetEventRequestsAndRequesterIsNotInitiator() {
+    void throwForbiddenActionException_whenRequesterIsNotInitiator() {
         eventDto.setInitiator(new UserShortDto(2L, "Bill"));
         response = new ResponseEntity<>(eventDto, HttpStatus.OK);
 

@@ -2,6 +2,8 @@ package ru.yandex.practicum.service;
 
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -47,6 +49,7 @@ public class CommentServiceMockitoUnitTest {
 
     }
 
+    @DisplayName("Должен обновить коммент, если автор отправил валидный запрос")
     @Test
     void shouldUpdateCommentText_whenAuthorUpdatesValidRequest() {
         Comment comment = new Comment();
@@ -66,6 +69,7 @@ public class CommentServiceMockitoUnitTest {
                 .isEqualTo(comment);
     }
 
+    @DisplayName("Должен првервать выполнение, если feign клиент выбросил исключение")
     @Test
     void shouldInterruptUpdating_whenFeignThrowException() {
         Comment comment = new Comment();

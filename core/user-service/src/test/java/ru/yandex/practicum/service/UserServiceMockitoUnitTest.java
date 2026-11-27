@@ -1,5 +1,6 @@
 package ru.yandex.practicum.service;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -30,8 +31,9 @@ public class UserServiceMockitoUnitTest {
     final NewUserRequest request = new NewUserRequest("Bill", "Bill@Email.en");
 
 
+    @DisplayName("Выбрасывет ConflictException, при регистрации пользователя с занятым Email")
     @Test
-    void throwConflictException_whenSaveUserWithEmailAlreadyExists() {
+    void throwConflictException_whenEmailAlreadyExists() {
         when(repo.existsByEmail(request.getEmail())).thenReturn(true);
 
         assertThrows(ConflictException.class, () -> service.save(request));
@@ -40,8 +42,9 @@ public class UserServiceMockitoUnitTest {
         verify(mapper, never()).toEntity(any());
     }
 
+    @DisplayName("Выбрасывает NotFoundException, при удалении с несуществующим id")
     @Test
-    void throwNotFoundException_whenDeleteByIdNotExists() {
+    void throwNotFoundException_whenIdNotExists() {
         when(repo.deleteByIdAndReturnRow(anyLong())).thenReturn(0);
 
         assertThrows(NotFoundException.class, () -> service.deleteById(1L));
