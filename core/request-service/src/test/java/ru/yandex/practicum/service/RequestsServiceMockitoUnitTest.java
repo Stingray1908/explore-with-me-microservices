@@ -3,15 +3,14 @@ package ru.yandex.practicum.service;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InOrder;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
+import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import ru.yandex.practicum.dto.events.EventFullDto;
 import ru.yandex.practicum.dto.request.EventRequestStatusUpdateRequest;
 import ru.yandex.practicum.dto.user.UserShortDto;
+import ru.yandex.practicum.entity.ParticipationRequest;
 import ru.yandex.practicum.error.exception.ForbiddenActionException;
 import ru.yandex.practicum.error.exception.NotFoundException;
 import ru.yandex.practicum.feigns.event.EventsPublicFeign;
@@ -25,6 +24,9 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class RequestsServiceMockitoUnitTest {
+
+    @Captor
+    ArgumentCaptor<List<ParticipationRequest>> requestCaptor;
 
     @Mock
     private RequestRepository repo;
@@ -45,7 +47,6 @@ public class RequestsServiceMockitoUnitTest {
         request = new EventRequestStatusUpdateRequest();
         eventDto = new EventFullDto();
         userDto = new UserShortDto(1L, "Bill");
-
     }
 
     @Test
@@ -72,7 +73,7 @@ public class RequestsServiceMockitoUnitTest {
     }
 
     @Test
-    void throwForbiddenActionException_whenUpdateRequestStatusesAndNoRequestsFound() {
+    void throwNotFoundException_whenUpdateRequestStatusesAndNoRequestsFound() {
         eventDto.setInitiator(userDto);
         eventDto.setParticipantLimit(5);
         eventDto.setRequestModeration(true);
@@ -99,5 +100,6 @@ public class RequestsServiceMockitoUnitTest {
         assertThrows(ForbiddenActionException.class, () -> service.getEventRequests(1L, 1L));
         verifyNoInteractions(repo);
     }
+
 
 }

@@ -106,7 +106,7 @@ public class CommentServiceImpl implements CommentService {
         }
         comment.setUpdatedOn(LocalDateTime.now());
 
-        UserShortDto user = getUserById(commentId);
+        UserShortDto user = getUserById(userId);
         return CommentMapper.toCommentDto(commentRepository.save(comment), user.getName());
     }
 
@@ -125,7 +125,7 @@ public class CommentServiceImpl implements CommentService {
         log.info("Comment {} updated by moderator {}: status={}, text={}",
                 saved.getId(), userId, saved.getStatus(), saved.getText());
 
-        UserShortDto user = getUserById(commentId);
+        UserShortDto user = getUserById(userId);
         return CommentMapper.toCommentDto(saved, user.getName());
     }
 
