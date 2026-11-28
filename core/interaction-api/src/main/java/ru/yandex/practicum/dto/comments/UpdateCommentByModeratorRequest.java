@@ -2,9 +2,11 @@ package ru.yandex.practicum.dto.comments;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import ru.yandex.practicum.enums.CommentStatus;
 
+@AllArgsConstructor
 @Data
 public class UpdateCommentByModeratorRequest {
     @Size(max = 1000, message = "Comment text cannot exceed 1000 characters")

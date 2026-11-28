@@ -23,7 +23,7 @@ import java.util.List;
 @Slf4j
 public class AdminCommentController {
 
-    private final CommentService commentService;
+private final CommentService commentService;
 
     /**
      * Возвращает список комментариев с постраничной выборкой.
