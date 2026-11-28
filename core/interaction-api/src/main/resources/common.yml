@@ -1,0 +1,20 @@
+spring:
+  cloud:
+    config:
+      enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+  sql:
+    init:
+      mode: always
+  datasource:
+    username: dbuser
+    password: 12345
+
+eureka:
+  client:
+    enabled: false

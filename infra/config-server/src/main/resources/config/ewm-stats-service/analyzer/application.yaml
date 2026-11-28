@@ -18,19 +18,3 @@ kafka:
   topics:
     user-actions: stats.user-actions.v1
     events-similarity: stats.events-similarity.v1
-
-spring:
-  jpa:
-    hibernate:
-      ddl-auto: update
-    properties:
-      hibernate:
-        format_sql: true
-  sql:
-    init:
-      mode: always
-  datasource:
-    driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://localhost:5432/analyzer_db
-    username: dbuser
-    password: 12345

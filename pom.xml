@@ -24,7 +24,7 @@
 
     <properties>
         <project.version>0.0.1-SNAPSHOT</project.version>
-        <maven.test.skip>true</maven.test.skip>
+        <maven.test.skip>false</maven.test.skip>
         <java.version>21</java.version>
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>

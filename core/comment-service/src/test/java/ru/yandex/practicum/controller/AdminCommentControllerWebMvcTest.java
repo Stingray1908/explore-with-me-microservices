@@ -9,7 +9,6 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import ru.yandex.practicum.dto.comments.CommentDto;
-
 import ru.yandex.practicum.dto.comments.UpdateCommentByModeratorRequest;
 import ru.yandex.practicum.enums.CommentStatus;
 import ru.yandex.practicum.service.CommentService;
@@ -19,11 +18,9 @@ import java.time.Month;
 import java.util.List;
 
 import static org.mockito.BDDMockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 
 @WebMvcTest(controllers = AdminCommentController.class)
 
@@ -67,13 +64,22 @@ public class AdminCommentControllerWebMvcTest {
     }
 
     @Test
-    void returnListComments_whenRequestParamsIsEmty() throws Exception {
+    void returnUpdatedComment_whenCommentExists() throws Exception {
         given(service.updateCommentByModerator(any(), anyLong(), any())).willReturn(dto);
 
-       mvc.perform(patch("/admin/comments/1")
-                .contentType(MediaType.APPLICATION_JSON)
-                       .content(mapper.writeValueAsBytes(moderatorRequest)))
+        mvc.perform(patch("/admin/comments/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(mapper.writeValueAsBytes(moderatorRequest)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.text").value(text));
+    }
+
+    @Test
+    void returnStatusOk_whenDeleteAndCommentDoNotExists() throws Exception{
+
+        mvc.perform(delete("/admin/comments/1"))
+                        .andExpect(status().is(204));
+
+        verify(service).deleteCommentByModerator(isNull(),eq(1L));
     }
 }

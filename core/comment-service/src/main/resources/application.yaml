@@ -1,23 +1,7 @@
 spring:
-  cloud:
-    config:
-      enabled: false
+  config:
+    import: "classpath:common.yml"
   application:
     name: comment-service
-  jpa:
-    hibernate:
-      ddl-auto: update
-    properties:
-      hibernate:
-        format_sql: true
-  sql:
-    init:
-      mode: always
   datasource:
     url: jdbc:postgresql://localhost:5432/comment_db
-    username: dbuser
-    password: 12345
-
-eureka:
-  client:
-    enabled: false

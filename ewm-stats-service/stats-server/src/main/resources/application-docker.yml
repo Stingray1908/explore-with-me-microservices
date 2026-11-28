@@ -1,0 +1,5 @@
+spring:
+  config:
+    import: "classpath:docker.yml"
+  datasource:
+    url: jdbc:postgresql://pg:5432/stats_db
