@@ -17,6 +17,7 @@ PostgreSQL, gRPC, Lombok, Docker.
 Open Markdown Preview
 Система состоит из трёх модулей верхнего уровня.
 
+# Краткое описание
 ## Модуль core
 
 Прикладные сервисы системы и общая библиотека контрактов:
@@ -55,7 +56,7 @@ Open Markdown Preview
 - **config-server** — централизованная конфигурация сервисов.
 - **discovery-server** (Eureka) — обнаружение сервисов.
 
-
+# Подробное описание
 # Модуль core
 
 Основной модуль системы. Внутри него работают прикладные сервисы
@@ -479,59 +480,12 @@ stats-client) разрешают адреса по логическим имен
 в конфигурации: масштабирование не требует изменений кода
 и настроек.
 
+## Особенности проекта
 
-## Запуск проекта
-
-Требования: Docker Desktop (Docker Engine + Compose v2), JDK 21+ и Maven — только если собираете jar-ы локально; для обычного запуска достаточно Docker.
-
-### Сборка (если образы ещё не собраны или менялся код)
-
-```bash
-mvn clean package -DskipTests
-docker compose build
-```
-
-### Запуск всего стека
-
-```bash
-docker compose -f docker-compose.fully.yml up -d --wait
-```
-
-Флаг `--wait` блокирует терминал, пока все сервисы не пройдут healthcheck. Команда вернёт управление только когда весь стек будет готов: kafka healthy → создаётся топики (kafka-init-topics) → запускаются сервисы. Проверить статус можно так:
-
-```bash
-docker compose ps
-```
-
-Все сервисы должны быть в статусе `healthy`.
-
-### Что где живёт после запуска
-
-| Сервис | Адрес |
-| --- | --- |
-| Gateway (входная точка API) | http://localhost:8080 |
-| Eureka Dashboard | http://localhost:8761 |
-| Kafka (для клиентов с хоста) | localhost:9092 |
-| PostgreSQL | localhost:5432 (dbuser / password) |
-
-Основной API доступен через gateway на порту 8080.
-
-### Тесты Postman
-
-Коллекция с тестами лежит в [postman/](./postman/). Чтобы прогнать:
-
-1. Импортируйте JSON-файлы в Postman: **File → Import** (можно сразу всю папку).
-2. Убедитесь, что стек запущен (`docker compose ps` — всё healthy).
-3. Выполните коллекцию через **Runner** или запустите запросы вручную.
-
-### Остановка
-
-```bash
-docker compose -f docker-compose.fully.yml down          # остановить и удалить контейнеры
-docker compose -f docker-compose.fully.yml down -v       # то же + удалить данные PostgreSQL
-```
-
-При обычном `down` данные БД сохраняются (именованный том `pg-data`), при следующем `up` схема и данные будут на месте.
+- **Три схемы запуска** через Docker Compose: полная, гибридная (для интеграционных тестов), только инфраструктура.
+- **Тестовая стратегия:**
+  - **Unit-тесты (Mockito, @DataJpaTest, @WebMvcTest):** добавлены для отработки механики тестирования на уровне отдельных компонентов. Это учебная практика: покрытие и глубина не рассчитаны на продакшн-стандарты.
+  - **Интеграционные тесты:** запускаются через `tester.jar` в гибридной схеме (collector/aggregator/analyzer на хосте, инфраструктура в контейнерах).
 
 # Запуск проекта
 
@@ -598,6 +552,7 @@ java -jar tester-0.0.1.jar --tester.execution.mode=ANALYZE --tester.execution.ou
 | --- | --- |
 | Gateway (входная точка API) | http://localhost:8080 |
 | Eureka Dashboard | http://localhost:8761 |
+| Config-server | http://localhost:8888 | 
 | Kafka (для клиентов с хоста) | localhost:9092 |
 | PostgreSQL | localhost:5432 (dbuser / password) |
 
@@ -618,40 +573,3 @@ docker compose -f docker-compose.fully.yml down -v       # то же + удал�
 ```
 
 Для гибридной схемы аналогично: `docker compose -f docker-compose.tester.yml down -v`.
-
-
-
-Порядок работы:
-
-Создайте ветку от main для новой задачи.
-Внесите изменения, добавьте тесты.
-Соберите и протестируйте локально.
-Создайте Pull Request в main.
-Пройдите ревью и объедините изменения.
-
-
-script для запуска локальных тестов
-java -jar tester-0.0.1.jar --tester.execution.mode=ANALYZE --tester.execution.output.file-path=./report.txt
-
-
-
-Запуск: docker compose -f docker-compose.infra.yml up -d --wait
-
-
-
-mvn spring-boot:run -pl ewm-stats-service/collector
-mvn spring-boot:run -pl ewm-stats-service/aggregator
-mvn spring-boot:run -pl ewm-stats-service/analyzer
-
-
-
-
-
-
-
-
-
-
-
-
-
