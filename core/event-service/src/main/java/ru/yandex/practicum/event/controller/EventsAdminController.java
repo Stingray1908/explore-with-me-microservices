@@ -53,7 +53,10 @@ public class EventsAdminController {
             @RequestParam(defaultValue = "0") Integer from,
             @RequestParam(defaultValue = "10") Integer size
     ) {
+        log.info("Получен запрос на получение списка событий. Параметры: from={}, size={}", from, size);
+
         List<EventFullDto> events = adminEventService.getEvents(users, states, categories, rangeStart, rangeEnd, from, size);
+        log.info("Возвращаю ответ событий. size={}", events.size());
         return ResponseEntity.ok(events);
     }
 

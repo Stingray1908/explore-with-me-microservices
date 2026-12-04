@@ -21,7 +21,7 @@ public class KafkaConfig {
         Properties props = new Properties();
 
         props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG,
-                kafkaProperties.getProducer().getBootstrapServers());
+                kafkaProperties.getBootstrapServer());
 
         props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG,
                 kafkaProperties.getProducer().getKeySerializer());

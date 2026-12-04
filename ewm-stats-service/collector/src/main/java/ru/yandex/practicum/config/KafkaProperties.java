@@ -10,6 +10,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class KafkaProperties {
     private Topics topics = new Topics();
     private Producer producer = new Producer();
+    private String bootstrapServer;
 
     @Getter @Setter
     public static class Topics {
@@ -19,7 +20,6 @@ public class KafkaProperties {
     @Getter
     @Setter
     public static class Producer {
-        private String bootstrapServers;
         private int acks;
         private int retries;
         private int batchSize;
