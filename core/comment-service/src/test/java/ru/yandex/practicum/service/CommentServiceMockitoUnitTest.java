@@ -121,7 +121,7 @@ public class CommentServiceMockitoUnitTest {
 
         verify(commentRepo).save(commentCaptor.capture());
         Comment comment = commentCaptor.getValue();
-        assertThat(comment.getId    ()).isEqualTo(99L);
+        assertThat(comment.getId()).isEqualTo(99L);
         assertThat(comment.getText()).isEqualTo("text");
 
         InOrder order = inOrder(userFeign, eventFeign, commentRepo);

@@ -3,6 +3,8 @@ package ru.yandex.practicum.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -63,7 +65,7 @@ public class CommentServiceImpl implements CommentService {
     @Override
     @Transactional
     public List<CommentDto> getCommentsByEventId(Long eventId, Integer from, Integer size) {
-        PageRequest page = PageRequest.of(from / size, size);
+        Pageable page = PageRequest.of(from / size, size, Sort.by("createdOn").descending());
 
         List<Comment> comments = commentRepository.findByEventIdAndStatus(
                 eventId, CommentStatus.APPROVED, page
