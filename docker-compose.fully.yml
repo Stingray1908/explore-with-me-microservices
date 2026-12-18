@@ -231,6 +231,7 @@ services:
       - SERVER_PORT=8080
       - GRPC_SERVER_PORT=9090
       - KAFKA_BOOTSTRAP_SERVER=kafka:29092
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
     depends_on:
       kafka:
         condition: service_healthy
@@ -252,6 +253,7 @@ services:
       - SPRING_PROFILES_ACTIVE=docker
       - SERVER_PORT=8080
       - KAFKA_BOOTSTRAP_SERVER=kafka:29092
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
     depends_on:
       kafka:
         condition: service_healthy
@@ -275,6 +277,7 @@ services:
       - GRPC_SERVER_PORT=9090
       - KAFKA_CONSUMER_BOOTSTRAP_SERVERS=kafka:29092
       - SPRING_DATASOURCE_URL=jdbc:postgresql://pg:5432/analyzer_db
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
     depends_on:
       kafka:
         condition: service_healthy
